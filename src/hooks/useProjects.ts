@@ -5,9 +5,8 @@ export const useProjects = () => {
   const [projectIds, setProjectIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadProjects = async () => {
+  const fetchProjects = async () => {
     try {
-      setLoading(true);
       const projects = await listProjects();
       setProjectIds(projects);
     } catch (error) {
@@ -17,13 +16,21 @@ export const useProjects = () => {
     }
   };
 
+  const refetch = async () => {
+    setLoading(true);
+    await fetchProjects();
+  };
+
   useEffect(() => {
-    loadProjects();
+    listProjects()
+      .then(setProjectIds)
+      .catch(error => console.error('Failed to load projects:', error))
+      .finally(() => setLoading(false));
   }, []);
 
   return {
     projectIds,
     loading,
-    refetch: loadProjects,
+    refetch,
   };
 };

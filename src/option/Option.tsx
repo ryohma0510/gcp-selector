@@ -11,19 +11,20 @@ const Option: React.FC = () => {
   const [newProjectId, setNewProjectId] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadProjects();
-  }, []);
-
   const loadProjects = async () => {
     try {
-      setError(null);
       const projects = await listProjects();
       setProjectIds(projects);
     } catch {
       setError('Failed to load projects');
     }
   };
+
+  useEffect(() => {
+    listProjects()
+      .then(setProjectIds)
+      .catch(() => setError('Failed to load projects'));
+  }, []);
 
   const handleSave = async () => {
     if (!newProjectId.trim()) {
